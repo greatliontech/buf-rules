@@ -7,12 +7,15 @@ expressions in another language, and
 `FILE_SAME_PHP_GENERIC_SERVICES`, whose option protobuf removed from
 `descriptor.proto`.
 
-Import it from a lint file and select by name, id or tag:
+Import it from a lint file at a release, under an alias, and select
+by name (`<alias>:<id>`), qualified tag or bare id:
 
 ```yaml
 rulesets:
-  - github.com/greatliontech/buf-rules
-enable: [STANDARD]
+  - path: github.com/greatliontech/buf-rules
+    version: v0.1.0
+    alias: buf
+enable: [buf:STANDARD]
 ```
 
 The rule files under `lint/` and `breaking/` are the corpus pb's
