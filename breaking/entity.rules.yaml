@@ -1,11 +1,5 @@
 celEnv: 1
 functions:
-  - name: unstablePackage
-    params:
-      - name: pkg
-        type: string
-    returns: bool
-    cel: pkg.matches('(^|\\.)v0*[1-9][0-9]*(test[^.]*|(p0*[1-9][0-9]*)?(alpha|beta)(0*[1-9][0-9]*)?)$')
   - name: enumValueSameName
     params:
       - name: old
@@ -137,7 +131,7 @@ rules:
     severity: error
     tags: [FILE_STABLE, PACKAGE_STABLE, WIRE_JSON_STABLE]
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       enumValueSameName(old, new)
     message: an enum value's name changed
   - id: ENUM_SAME_TYPE
@@ -153,7 +147,7 @@ rules:
     severity: error
     tags: [FILE_STABLE, PACKAGE_STABLE]
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       enumSameType(old, new)
     message: an enum changed between open and closed
   - id: ENUM_SAME_JSON_FORMAT
@@ -169,7 +163,7 @@ rules:
     severity: error
     tags: [FILE_STABLE, PACKAGE_STABLE, WIRE_JSON_STABLE]
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       enumSameJsonFormat(old, new)
     message: an enum's JSON format changed
   - id: MESSAGE_SAME_JSON_FORMAT
@@ -185,7 +179,7 @@ rules:
     severity: error
     tags: [FILE_STABLE, PACKAGE_STABLE, WIRE_JSON_STABLE]
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       messageSameJsonFormat(old, new)
     message: a message's JSON format changed
   - id: MESSAGE_SAME_MESSAGE_SET_WIRE_FORMAT
@@ -199,7 +193,7 @@ rules:
     target: message
     severity: error
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       messageSameMessageSetWireFormat(old, new)
     message: a message's message_set_wire_format changed
   - id: MESSAGE_NO_REMOVE_STANDARD_DESCRIPTOR_ACCESSOR
@@ -215,7 +209,7 @@ rules:
     severity: error
     tags: [FILE_STABLE, PACKAGE_STABLE]
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       messageNoRemoveStandardDescriptorAccessor(old, new)
     message: a message's standard descriptor accessor was removed
   - id: MESSAGE_SAME_REQUIRED_FIELDS
@@ -231,7 +225,7 @@ rules:
     severity: error
     tags: [FILE_STABLE, PACKAGE_STABLE, WIRE_JSON_STABLE, WIRE_STABLE]
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       messageSameRequiredFields(old, new)
     message: a message's required fields changed
   - id: RPC_SAME_REQUEST_TYPE
@@ -247,7 +241,7 @@ rules:
     severity: error
     tags: [FILE_STABLE, PACKAGE_STABLE, WIRE_JSON_STABLE, WIRE_STABLE]
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       rpcSameRequestType(old, new)
     message: an rpc's request type changed
   - id: RPC_SAME_RESPONSE_TYPE
@@ -263,7 +257,7 @@ rules:
     severity: error
     tags: [FILE_STABLE, PACKAGE_STABLE, WIRE_JSON_STABLE, WIRE_STABLE]
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       rpcSameResponseType(old, new)
     message: an rpc's response type changed
   - id: RPC_SAME_CLIENT_STREAMING
@@ -279,7 +273,7 @@ rules:
     severity: error
     tags: [FILE_STABLE, PACKAGE_STABLE, WIRE_JSON_STABLE, WIRE_STABLE]
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       rpcSameClientStreaming(old, new)
     message: an rpc's client streaming changed
   - id: RPC_SAME_SERVER_STREAMING
@@ -295,7 +289,7 @@ rules:
     severity: error
     tags: [FILE_STABLE, PACKAGE_STABLE, WIRE_JSON_STABLE, WIRE_STABLE]
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       rpcSameServerStreaming(old, new)
     message: an rpc's server streaming changed
   - id: RPC_SAME_IDEMPOTENCY_LEVEL
@@ -311,6 +305,6 @@ rules:
     severity: error
     tags: [FILE_STABLE, PACKAGE_STABLE, WIRE_JSON_STABLE, WIRE_STABLE]
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       rpcSameIdempotencyLevel(old, new)
     message: an rpc's idempotency level changed

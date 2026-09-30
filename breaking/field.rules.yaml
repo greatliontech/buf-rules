@@ -1,11 +1,5 @@
 celEnv: 1
 functions:
-  - name: unstablePackage
-    params:
-      - name: pkg
-        type: string
-    returns: bool
-    cel: pkg.matches('(^|\\.)v0*[1-9][0-9]*(test[^.]*|(p0*[1-9][0-9]*)?(alpha|beta)(0*[1-9][0-9]*)?)$')
   - name: fieldSameName
     params:
       - name: old
@@ -215,7 +209,7 @@ rules:
     severity: error
     tags: [FILE_STABLE, PACKAGE_STABLE, WIRE_JSON_STABLE]
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       fieldSameName(old, new)
     message: a field's name changed
   - id: FIELD_SAME_JSON_NAME
@@ -231,7 +225,7 @@ rules:
     severity: error
     tags: [FILE_STABLE, PACKAGE_STABLE, WIRE_JSON_STABLE]
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       fieldSameJsonName(old, new)
     message: a field's json_name changed
   - id: FIELD_SAME_TYPE
@@ -247,7 +241,7 @@ rules:
     severity: error
     tags: [FILE_STABLE, PACKAGE_STABLE]
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       fieldSameType(old, new)
     message: a field's type changed
   - id: FIELD_SAME_LABEL
@@ -261,7 +255,7 @@ rules:
     target: field
     severity: error
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       fieldSameLabel(old, new)
     message: a field's label changed
   - id: FIELD_SAME_CARDINALITY
@@ -277,7 +271,7 @@ rules:
     severity: error
     tags: [FILE_STABLE, PACKAGE_STABLE]
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       fieldSameCardinality(old, new)
     message: a field's cardinality changed
   - id: FIELD_WIRE_COMPATIBLE_CARDINALITY
@@ -293,7 +287,7 @@ rules:
     severity: error
     tags: [WIRE_STABLE]
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       fieldWireCompatibleCardinality(old, new)
     message: a field's cardinality changed beyond wire compatibility
   - id: FIELD_WIRE_JSON_COMPATIBLE_CARDINALITY
@@ -309,7 +303,7 @@ rules:
     severity: error
     tags: [WIRE_JSON_STABLE]
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       fieldWireJsonCompatibleCardinality(old, new)
     message: a field's cardinality changed beyond JSON compatibility
   - id: FIELD_WIRE_COMPATIBLE_TYPE
@@ -325,7 +319,7 @@ rules:
     severity: error
     tags: [WIRE_STABLE]
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       fieldWireCompatibleType(old, new)
     message: a field's type changed beyond wire compatibility
   - id: FIELD_WIRE_JSON_COMPATIBLE_TYPE
@@ -341,7 +335,7 @@ rules:
     severity: error
     tags: [WIRE_JSON_STABLE]
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       fieldWireJsonCompatibleType(old, new)
     message: a field's type changed beyond JSON compatibility
   - id: FIELD_SAME_ONEOF
@@ -357,7 +351,7 @@ rules:
     severity: error
     tags: [FILE_STABLE, PACKAGE_STABLE, WIRE_JSON_STABLE, WIRE_STABLE]
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       fieldSameOneof(old, new)
     message: a field moved into, out of, or between oneofs
   - id: FIELD_SAME_DEFAULT
@@ -373,7 +367,7 @@ rules:
     severity: error
     tags: [FILE_STABLE, PACKAGE_STABLE, WIRE_JSON_STABLE, WIRE_STABLE]
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       fieldSameDefault(old, new)
     message: a field's default value changed
   - id: FIELD_SAME_JSTYPE
@@ -389,7 +383,7 @@ rules:
     severity: error
     tags: [FILE_STABLE, PACKAGE_STABLE]
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       fieldSameJstype(old, new)
     message: a field's jstype changed
   - id: FIELD_SAME_CTYPE
@@ -403,7 +397,7 @@ rules:
     target: field
     severity: error
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       fieldSameCtype(old, new)
     message: a field's ctype changed
   - id: FIELD_SAME_CPP_STRING_TYPE
@@ -419,7 +413,7 @@ rules:
     severity: error
     tags: [FILE_STABLE, PACKAGE_STABLE]
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       fieldSameCppStringType(old, new)
     message: a field's C++ string type changed
   - id: FIELD_SAME_UTF8_VALIDATION
@@ -435,7 +429,7 @@ rules:
     severity: error
     tags: [FILE_STABLE, PACKAGE_STABLE]
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       fieldSameUtf8Validation(old, new)
     message: a field's UTF-8 validation changed
   - id: FIELD_SAME_JAVA_UTF8_VALIDATION
@@ -451,7 +445,7 @@ rules:
     severity: error
     tags: [FILE_STABLE, PACKAGE_STABLE]
     cel: >-
-      unstablePackage((newFile != null ? newFile : oldFile).package) ||
+      (oldFile != null && unstablePackage(oldFile.package)) || (newFile != null && unstablePackage(newFile.package)) ||
       fieldSameJavaUtf8Validation(old, new)
     message: a field's Java UTF-8 validation changed
   - id: FILE_SAME_JAVA_STRING_CHECK_UTF8
@@ -465,6 +459,6 @@ rules:
     target: file
     severity: error
     cel: >-
-      unstablePackage((new != null ? new : old).package) ||
+      (old != null && unstablePackage(old.package)) || (new != null && unstablePackage(new.package)) ||
       fileSameJavaStringCheckUtf8(old, new)
     message: a file's java_string_check_utf8 changed
