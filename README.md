@@ -18,6 +18,19 @@ rulesets:
 enable: [buf:STANDARD]
 ```
 
+buf's rule-shaping options are distinct rules here, not parameters:
+`RPC_REQUEST_STANDARD_NAME_ALLOW_EMPTY` and
+`RPC_RESPONSE_STANDARD_NAME_ALLOW_EMPTY` read the empty-request and
+empty-response options, the `RPC_REQUEST_RESPONSE_UNIQUE_ALLOW_*`
+variants each combination of the three rpc options, and every
+breaking rule has a `_STABLE` variant (tagged `FILE_STABLE`,
+`PACKAGE_STABLE`, `WIRE_JSON_STABLE`, `WIRE_STABLE`) that skips a
+package with an unstable version suffix, as `ignore_unstable_packages`
+does. Every rule's predicate is a function of its file: a rule file
+importing this ruleset calls them as `buf.serviceSuffix(service,
+'Svc')` or `buf.enumZeroValueSuffix(enumValue, '_NONE')`, which is how
+the value-bearing options become a rule of your own.
+
 The rule files under `lint/` and `breaking/` are the corpus pb's
 engine is tested against, copied from pb at commit e4b05803abeb4a64ea4cc9fcbcbad4255a8c3520
 (`internal/check/catalog/testdata/buf`); a change lands there first,
