@@ -1,0 +1,129 @@
+cases:
+  - name: clean_package_layout_passes_all_package_rules
+    files:
+      acme/v1/a.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        option csharp_namespace = "Acme.V1";
+        option go_package = "example.com/acme/v1;acmev1";
+        option java_multiple_files = true;
+        option java_package = "com.example.acme.v1";
+        option php_namespace = "Acme\\V1";
+        option ruby_package = "Acme::V1";
+        option swift_prefix = "ACME";
+        message A {}
+      acme/v1/b.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        option csharp_namespace = "Acme.V1";
+        option go_package = "example.com/acme/v1;acmev1";
+        option java_multiple_files = true;
+        option java_package = "com.example.acme.v1";
+        option php_namespace = "Acme\\V1";
+        option ruby_package = "Acme::V1";
+        option swift_prefix = "ACME";
+        message B {}
+    want: []
+  - name: package_mismatch_unstable_import_and_option_disagreement
+    files:
+      wrong_dir/a.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        import "acme/v01alpha1/exp.proto";
+        option go_package = "example.com/acme/v1a";
+        option java_package = "com.example.acme.v1a";
+        message A {
+          acme.v01alpha1.Exp exp = 1;
+        }
+      acme/v1/b.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        option go_package = "example.com/acme/v1b";
+        option java_package = "com.example.acme.v1b";
+        message B {}
+      acme/v01alpha1/exp.proto: |
+        syntax = "proto3";
+        package acme.v01alpha1;
+        message Exp {}
+      unversioned/plain/c.proto: |
+        syntax = "proto3";
+        package unversioned.plain;
+        message C {}
+      v1/single_component.proto: |
+        syntax = "proto3";
+        package v1;
+        message SingleComponent {}
+      acme/v1alpha0/zero_stream.proto: |
+        syntax = "proto3";
+        package acme.v1alpha0;
+        message ZeroStream {}
+    want:
+      - rule: PACKAGE_SAME_DIRECTORY
+        path: acme/v1/b.proto
+        message: a package's files live in one directory
+      - rule: PACKAGE_SAME_GO_PACKAGE
+        path: acme/v1/b.proto
+        message: a package's files agree on go_package
+      - rule: PACKAGE_SAME_JAVA_PACKAGE
+        path: acme/v1/b.proto
+        message: a package's files agree on java_package
+      - rule: PACKAGE_VERSION_SUFFIX
+        path: acme/v1alpha0/zero_stream.proto
+        line: 1
+        message: the package's last component is a version suffix
+      - rule: PACKAGE_VERSION_SUFFIX
+        path: unversioned/plain/c.proto
+        line: 1
+        message: the package's last component is a version suffix
+      - rule: PACKAGE_VERSION_SUFFIX
+        path: v1/single_component.proto
+        line: 1
+        message: the package's last component is a version suffix
+      - rule: PACKAGE_DIRECTORY_MATCH
+        path: wrong_dir/a.proto
+        line: 1
+        message: a file's directory matches its package
+      - rule: STABLE_PACKAGE_NO_IMPORT_UNSTABLE
+        path: wrong_dir/a.proto
+        line: 1
+        message: a stable package imports no unstable package
+  - name: directory_mixed_packages_missing_package_and_import_cycle
+    rules:
+      - PACKAGE_DEFINED
+      - DIRECTORY_SAME_PACKAGE
+      - PACKAGE_NO_IMPORT_CYCLE
+    files:
+      no_pkg.proto: |
+        syntax = "proto3";
+        message NoPkg {}
+      shared/x1.proto: |
+        syntax = "proto3";
+        package acme.x.v1;
+        import "shared/y1.proto";
+        message X1 {
+          acme.y.v1.Y1 y = 1;
+        }
+      shared/x2.proto: |
+        syntax = "proto3";
+        package acme.x.v1;
+        message X2 {}
+      shared/y1.proto: |
+        syntax = "proto3";
+        package acme.y.v1;
+        message Y1 {}
+      shared/y2.proto: |
+        syntax = "proto3";
+        package acme.y.v1;
+        import "shared/x2.proto";
+        message Y2 {
+          acme.x.v1.X2 x = 1;
+        }
+    want:
+      - rule: DIRECTORY_SAME_PACKAGE
+        message: files in one directory declare one package
+      - rule: PACKAGE_NO_IMPORT_CYCLE
+        message: packages import no cycle
+      - rule: PACKAGE_DEFINED
+        path: no_pkg.proto
+        line: 1
+        message: files declare a package

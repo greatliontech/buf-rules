@@ -1,0 +1,83 @@
+cases:
+  - name: documented_declarations_pass
+    files:
+      acme/v1/item.proto: |
+        syntax = "proto3";
+        package acme.v1;
+
+        // Status tracks item lifecycle.
+        enum Status {
+          // Unspecified status.
+          STATUS_UNSPECIFIED = 0;
+        }
+
+        // Item represents an inventory record.
+        message Item {
+          // Unique identifier.
+          string id = 1;
+          // Exclusive locator.
+          oneof locator {
+            // SKU code.
+            string sku = 2;
+          }
+        }
+
+        // ItemService manages items.
+        service ItemService {
+          // GetItem fetches an item.
+          rpc GetItem(Item) returns (Item);
+        }
+    want: []
+  - name: undocumented_declarations_fail
+    files:
+      acme/v1/item.proto: |
+        syntax = "proto3";
+        package acme.v1;
+
+        enum Status {
+          STATUS_UNSPECIFIED = 0;
+        }
+
+        message Item {
+          string id = 1;
+          oneof locator {
+            string sku = 2;
+          }
+        }
+
+        service ItemService {
+          rpc GetItem(Item) returns (Item);
+        }
+    want:
+      - rule: COMMENT_ENUM
+        path: acme/v1/item.proto
+        line: 4
+        message: enums have a non-empty leading comment
+      - rule: COMMENT_ENUM_VALUE
+        path: acme/v1/item.proto
+        line: 5
+        message: enum values have a non-empty leading comment
+      - rule: COMMENT_MESSAGE
+        path: acme/v1/item.proto
+        line: 8
+        message: messages have a non-empty leading comment
+      - rule: COMMENT_FIELD
+        path: acme/v1/item.proto
+        line: 9
+        message: fields have a non-empty leading comment
+      - rule: COMMENT_ONEOF
+        path: acme/v1/item.proto
+        line: 10
+        message: oneofs have a non-empty leading comment
+      - rule: COMMENT_FIELD
+        path: acme/v1/item.proto
+        line: 11
+        message: fields have a non-empty leading comment
+      - rule: COMMENT_SERVICE
+        path: acme/v1/item.proto
+        line: 15
+        message: services have a non-empty leading comment
+      - rule: COMMENT_RPC
+        path: acme/v1/item.proto
+        line: 16
+        message: rpcs have a non-empty leading comment

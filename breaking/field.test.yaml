@@ -1,0 +1,106 @@
+cases:
+  - name: unchanged_fields_compile_and_pass_all_field_rules
+    old_files:
+      acme/v1/msg.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        message Msg {
+          string id = 1;
+          repeated int32 values = 2;
+          map<string, int32> labels = 3;
+        }
+    new_files:
+      acme/v1/msg.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        message Msg {
+          string id = 1;
+          repeated int32 values = 2;
+          map<string, int32> labels = 3;
+        }
+    want: []
+  - name: field_type_name_and_wire_compatibility_distinctions
+    rules:
+      - FIELD_SAME_NAME
+      - FIELD_SAME_TYPE
+      - FIELD_WIRE_COMPATIBLE_TYPE
+      - FIELD_WIRE_JSON_COMPATIBLE_TYPE
+      - FIELD_SAME_ONEOF
+    old_files:
+      acme/v1/msg.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        message Msg {
+          int32 wire_and_json_ok = 1;
+          string wire_only_ok = 2;
+          string incompatible = 3;
+          string plain_to_oneof = 4;
+        }
+    new_files:
+      acme/v1/msg.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        message Msg {
+          uint32 wire_and_json_ok = 1;
+          bytes wire_only_ok = 2;
+          int32 renamed_incompat = 3;
+          oneof choice {
+            string plain_to_oneof = 4;
+          }
+        }
+    want:
+      - rule: FIELD_SAME_TYPE
+        path: acme/v1/msg.proto
+        line: 4
+        message: a field's type changed
+      - rule: FIELD_SAME_TYPE
+        path: acme/v1/msg.proto
+        line: 5
+        message: a field's type changed
+      - rule: FIELD_WIRE_JSON_COMPATIBLE_TYPE
+        path: acme/v1/msg.proto
+        line: 5
+        message: a field's type changed beyond JSON compatibility
+      - rule: FIELD_SAME_NAME
+        path: acme/v1/msg.proto
+        line: 6
+        message: a field's name changed
+      - rule: FIELD_SAME_TYPE
+        path: acme/v1/msg.proto
+        line: 6
+        message: a field's type changed
+      - rule: FIELD_WIRE_COMPATIBLE_TYPE
+        path: acme/v1/msg.proto
+        line: 6
+        message: a field's type changed beyond wire compatibility
+      - rule: FIELD_WIRE_JSON_COMPATIBLE_TYPE
+        path: acme/v1/msg.proto
+        line: 6
+        message: a field's type changed beyond JSON compatibility
+      - rule: FIELD_SAME_ONEOF
+        path: acme/v1/msg.proto
+        line: 8
+        message: a field moved into, out of, or between oneofs
+  - name: ignore_unstable_packages_skips_field_changes_in_unstable_package
+    params:
+      FILE:
+        ignore_unstable_packages: true
+      WIRE_JSON:
+        ignore_unstable_packages: true
+      WIRE:
+        ignore_unstable_packages: true
+    old_files:
+      acme/v1p1alpha1/msg.proto: |
+        syntax = "proto3";
+        package acme.v1p1alpha1;
+        message Msg {
+          string old_name = 1;
+        }
+    new_files:
+      acme/v1p1alpha1/msg.proto: |
+        syntax = "proto3";
+        package acme.v1p1alpha1;
+        message Msg {
+          int64 new_name = 1;
+        }
+    want: []

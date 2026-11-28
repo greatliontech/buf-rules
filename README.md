@@ -1,41 +1,57 @@
 # buf-rules
 
-buf's lint and breaking rules as an ordinary pb ruleset: every rule
-in CEL under environment 1, tagged with buf's categories, with two of
-buf's rules absent — `PROTOVALIDATE`, which judges constraint
-expressions in another language, and
-`FILE_SAME_PHP_GENERIC_SERVICES`, whose option protobuf removed from
-`descriptor.proto`.
+Buf's `lint` and `breaking` rule catalog implemented as a parameterized `pb` ruleset (`celEnv: 1`, 113 rules across `lint/*.rules.yaml` and `breaking/*.rules.yaml`). Two Buf rules are intentionally absent: `PROTOVALIDATE` (which evaluates `buf.validate` CEL constraint expressions in another language) and `FILE_SAME_PHP_GENERIC_SERVICES` (whose descriptor option Protobuf removed from `descriptor.proto`).
 
-Import it from a lint file at a release, under an alias, and select
-by name (`<alias>:<id>`), qualified tag or bare id:
+## Usage
+
+Import `github.com/greatliontech/buf-rules` in `pb.yaml` under an alias and select categories or individual rules:
 
 ```yaml
-rulesets:
-  - path: github.com/greatliontech/buf-rules
-    version: v0.1.0
-    alias: buf
-enable: [buf:STANDARD]
+lint:
+  rulesets:
+    - path: github.com/greatliontech/buf-rules
+      version: v0.3.0
+      alias: buf
+  enable:
+    - buf:STANDARD
+  params:
+    buf:ENUM_ZERO_VALUE_SUFFIX:
+      suffix: _UNSPECIFIED
+    buf:SERVICE_SUFFIX:
+      suffix: Service
+
+breaking:
+  against: main
+  rulesets:
+    - path: github.com/greatliontech/buf-rules
+      version: v0.3.0
+      alias: buf
+  enable:
+    - buf:FILE
+  params:
+    buf:FILE:
+      ignore_unstable_packages: true
 ```
 
-buf's rule-shaping options are distinct rules here, not parameters:
-`RPC_REQUEST_STANDARD_NAME_ALLOW_EMPTY` and
-`RPC_RESPONSE_STANDARD_NAME_ALLOW_EMPTY` read the empty-request and
-empty-response options, the `RPC_REQUEST_RESPONSE_UNIQUE_ALLOW_*`
-variants each combination of the three rpc options, and every
-breaking rule has a `_STABLE` variant (tagged `FILE_STABLE`,
-`PACKAGE_STABLE`, `WIRE_JSON_STABLE`, `WIRE_STABLE`) that skips a
-finding whose file, on either side of the pair, lies in a package
-with an unstable version suffix, as `ignore_unstable_packages` does.
-Every rule's predicate is a function of the ruleset, one namespace
-across its files: a rule file importing this ruleset calls them as
-`buf.serviceSuffix(service, 'Svc')`,
-`buf.enumZeroValueSuffix(enumValue, '_NONE')` or
-`buf.unstablePackage(file.package)`, which is how the value-bearing
-options become a rule of your own.
+## Categories & Rule Parameters
 
-The rule files under `lint/` and `breaking/` are the corpus pb's
-engine is tested against, copied from pb at commit 6939ac6a6baade55fe8e73b64a4bda9556920e0c
-(`internal/check/catalog/testdata/buf`); a change lands there first,
-with the fixtures and goldens that prove every rule fires, and is
-copied here at a tagged release.
+- **Lint category tags:** `MINIMAL`, `BASIC`, `STANDARD`, `COMMENTS`, `UNARY_RPC`.
+- **Breaking category tags:** `FILE`, `PACKAGE`, `WIRE_JSON`, `WIRE`.
+- **Typed rule `params`:**
+  - `ENUM_ZERO_VALUE_SUFFIX`: `suffix` (`string`, default `"_UNSPECIFIED"`)
+  - `SERVICE_SUFFIX`: `suffix` (`string`, default `"Service"`)
+  - `RPC_REQUEST_STANDARD_NAME`: `allow_empty` (`bool`, default `false`)
+  - `RPC_RESPONSE_STANDARD_NAME`: `allow_empty` (`bool`, default `false`)
+  - `RPC_REQUEST_RESPONSE_UNIQUE`: `allow_same` (`bool`, default `false`), `allow_empty_requests` (`bool`, default `false`), `allow_empty_responses` (`bool`, default `false`)
+  - Every `breaking` rule: `ignore_unstable_packages` (`bool`, default `false`), overridable per rule (`buf:FIELD_NO_DELETE`) or per category tag (`buf:FILE`, `buf:PACKAGE`, `buf:WIRE_JSON`, `buf:WIRE`).
+
+## Exported Helper Functions
+
+Shared helper predicates — `unstablePackage`, `skipUnstableFile`, `skipUnstablePackage`, every `breaking` rule predicate, and the parameterized `lint` predicates (`serviceSuffix`, `enumZeroValueSuffix`, `rpcRequestStandardName`, `rpcResponseStandardName`, and `rpcRequestResponseUnique`) — are declared as typed non-recursive `functions` entries in the ruleset namespace (`buf.<fn>(...)` when imported with `alias: buf`).
+
+## Verification
+
+```sh
+pb fmt --check
+pb test
+```

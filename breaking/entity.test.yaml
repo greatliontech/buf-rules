@@ -1,0 +1,125 @@
+cases:
+  - name: unchanged_entities_compile_and_pass_all_entity_rules
+    old_files:
+      acme/v1/svc.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        enum Mode {
+          MODE_UNSPECIFIED = 0;
+          MODE_FAST = 1;
+        }
+        message Payload {}
+        service DemoService {
+          rpc Call(Payload) returns (Payload);
+        }
+    new_files:
+      acme/v1/svc.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        enum Mode {
+          MODE_UNSPECIFIED = 0;
+          MODE_FAST = 1;
+        }
+        message Payload {}
+        service DemoService {
+          rpc Call(Payload) returns (Payload);
+        }
+    want: []
+  - name: entity_and_rpc_signature_mutations_fail
+    rules:
+      - ENUM_VALUE_SAME_NAME
+      - RPC_SAME_REQUEST_TYPE
+      - RPC_SAME_RESPONSE_TYPE
+      - RPC_SAME_CLIENT_STREAMING
+      - RPC_SAME_SERVER_STREAMING
+      - RPC_SAME_IDEMPOTENCY_LEVEL
+    old_files:
+      acme/v1/svc.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        enum Mode {
+          MODE_UNSPECIFIED = 0;
+          MODE_FAST = 1;
+        }
+        message ReqA {}
+        message ReqB {}
+        message RespA {}
+        message RespB {}
+        service DemoService {
+          rpc Call(ReqA) returns (RespA) {
+            option idempotency_level = NO_SIDE_EFFECTS;
+          }
+        }
+    new_files:
+      acme/v1/svc.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        enum Mode {
+          MODE_UNSPECIFIED = 0;
+          MODE_QUICK = 1;
+        }
+        message ReqA {}
+        message ReqB {}
+        message RespA {}
+        message RespB {}
+        service DemoService {
+          rpc Call(stream ReqB) returns (stream RespB) {
+            option idempotency_level = IDEMPOTENT;
+          }
+        }
+    want:
+      - rule: ENUM_VALUE_SAME_NAME
+        path: acme/v1/svc.proto
+        line: 5
+        message: an enum value's name changed
+      - rule: RPC_SAME_REQUEST_TYPE
+        path: acme/v1/svc.proto
+        line: 12
+        message: an rpc's request type changed
+      - rule: RPC_SAME_RESPONSE_TYPE
+        path: acme/v1/svc.proto
+        line: 12
+        message: an rpc's response type changed
+      - rule: RPC_SAME_CLIENT_STREAMING
+        path: acme/v1/svc.proto
+        line: 12
+        message: an rpc's client streaming changed
+      - rule: RPC_SAME_SERVER_STREAMING
+        path: acme/v1/svc.proto
+        line: 12
+        message: an rpc's server streaming changed
+      - rule: RPC_SAME_IDEMPOTENCY_LEVEL
+        path: acme/v1/svc.proto
+        line: 12
+        message: an rpc's idempotency level changed
+  - name: ignore_unstable_packages_skips_entity_changes_in_unstable_package
+    params:
+      FILE:
+        ignore_unstable_packages: true
+    old_files:
+      acme/v2test/svc.proto: |
+        syntax = "proto3";
+        package acme.v2test;
+        enum Mode {
+          MODE_UNSPECIFIED = 0;
+          MODE_FAST = 1;
+        }
+        message ReqA {}
+        message ReqB {}
+        service DemoService {
+          rpc Call(ReqA) returns (ReqA);
+        }
+    new_files:
+      acme/v2test/svc.proto: |
+        syntax = "proto3";
+        package acme.v2test;
+        enum Mode {
+          MODE_UNSPECIFIED = 0;
+          MODE_QUICK = 1;
+        }
+        message ReqA {}
+        message ReqB {}
+        service DemoService {
+          rpc Call(ReqB) returns (ReqA);
+        }
+    want: []

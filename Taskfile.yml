@@ -1,0 +1,21 @@
+version: "3"
+
+tasks:
+  default:
+    deps: [check]
+
+  fmt-check:
+    desc: Refuse unformatted pb.yaml or *.rules.yaml files
+    cmds:
+      - pb fmt --check
+
+  test:
+    desc: Run declarative pb test rule suites
+    cmds:
+      - pb test
+
+  check:
+    desc: Verify canonical YAML formatting and all rule fixture tests
+    deps: [fmt-check]
+    cmds:
+      - task: test

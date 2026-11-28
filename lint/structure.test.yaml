@@ -1,0 +1,158 @@
+cases:
+  - name: clean_structure_passes_all_structure_rules
+    files:
+      acme/v1/svc.proto: |
+        syntax = "proto3";
+        package acme.v1;
+
+        enum ItemState {
+          ITEM_STATE_UNSPECIFIED = 0;
+        }
+
+        message GetItemRequest {}
+        message GetItemResponse {
+          ItemState state = 1;
+        }
+
+        service ItemService {
+          rpc GetItem(GetItemRequest) returns (GetItemResponse);
+        }
+    want: []
+  - name: structure_violations_across_enums_fields_imports_and_rpcs
+    files:
+      acme/v1/unused.proto: |
+        syntax = "proto2";
+        package acme.v1;
+        message Unused {}
+      acme/v1/reexport.proto: |
+        syntax = "proto2";
+        package acme.v1;
+        message Reexported {}
+      acme/v1/svc.proto: |
+        syntax = "proto2";
+        package acme.v1;
+
+        import "google/protobuf/empty.proto";
+        import "acme/v1/unused.proto";
+        import public "acme/v1/reexport.proto";
+
+        enum BadEnum {
+          option allow_alias = true;
+          BAD_ENUM_FIRST = 1;
+          BAD_ENUM_ALIAS = 1;
+          BAD_ENUM_ZERO = 0;
+        }
+
+        message SharedPayload {
+          required string must_have = 1;
+        }
+
+        service DemoService {
+          rpc Ping(google.protobuf.Empty) returns (google.protobuf.Empty);
+          rpc Echo(stream SharedPayload) returns (stream SharedPayload);
+        }
+    want:
+      - rule: RPC_REQUEST_RESPONSE_UNIQUE
+        message: every request and response is used by one rpc
+      - rule: IMPORT_NO_PUBLIC
+        path: acme/v1/svc.proto
+        line: 1
+        message: imports are not public
+      - rule: IMPORT_USED
+        path: acme/v1/svc.proto
+        line: 1
+        message: every import is used
+      - rule: ENUM_FIRST_VALUE_ZERO
+        path: acme/v1/svc.proto
+        line: 8
+        message: the first enum value is the zero value
+      - rule: ENUM_NO_ALLOW_ALIAS
+        path: acme/v1/svc.proto
+        line: 8
+        message: enums do not allow aliases
+      - rule: FIELD_NOT_REQUIRED
+        path: acme/v1/svc.proto
+        line: 16
+        message: fields are not required
+      - rule: RPC_REQUEST_STANDARD_NAME
+        path: acme/v1/svc.proto
+        line: 20
+        message: a request is named after its rpc, MethodRequest or ServiceMethodRequest
+      - rule: RPC_RESPONSE_STANDARD_NAME
+        path: acme/v1/svc.proto
+        line: 20
+        message: a response is named after its rpc, MethodResponse or ServiceMethodResponse
+      - rule: RPC_NO_CLIENT_STREAMING
+        path: acme/v1/svc.proto
+        line: 21
+        message: rpcs do not stream from the client
+      - rule: RPC_NO_SERVER_STREAMING
+        path: acme/v1/svc.proto
+        line: 21
+        message: rpcs do not stream to the client
+      - rule: RPC_REQUEST_STANDARD_NAME
+        path: acme/v1/svc.proto
+        line: 21
+        message: a request is named after its rpc, MethodRequest or ServiceMethodRequest
+      - rule: RPC_RESPONSE_STANDARD_NAME
+        path: acme/v1/svc.proto
+        line: 21
+        message: a response is named after its rpc, MethodResponse or ServiceMethodResponse
+  - name: parameterized_allow_same_and_empty_pass_non_empty_same_type_and_empty_rpcs
+    rules:
+      - RPC_REQUEST_STANDARD_NAME
+      - RPC_RESPONSE_STANDARD_NAME
+      - RPC_REQUEST_RESPONSE_UNIQUE
+    params:
+      RPC_REQUEST_STANDARD_NAME:
+        allow_empty: true
+      RPC_RESPONSE_STANDARD_NAME:
+        allow_empty: true
+      RPC_REQUEST_RESPONSE_UNIQUE:
+        allow_same: true
+        allow_empty_requests: true
+        allow_empty_responses: true
+    files:
+      acme/v1/svc.proto: |
+        syntax = "proto3";
+        package acme.v1;
+
+        import "google/protobuf/empty.proto";
+
+        message MirrorPayload {}
+
+        service DemoService {
+          rpc First(google.protobuf.Empty) returns (google.protobuf.Empty);
+          rpc Second(google.protobuf.Empty) returns (google.protobuf.Empty);
+          rpc Mirror(MirrorPayload) returns (MirrorPayload);
+        }
+    want:
+      - rule: RPC_REQUEST_STANDARD_NAME
+        path: acme/v1/svc.proto
+        line: 11
+        message: a request is named after its rpc, MethodRequest or ServiceMethodRequest, or google.protobuf.Empty
+      - rule: RPC_RESPONSE_STANDARD_NAME
+        path: acme/v1/svc.proto
+        line: 11
+        message: a response is named after its rpc, MethodResponse or ServiceMethodResponse, or google.protobuf.Empty
+  - name: parameterized_rpc_uniqueness_message_reflects_active_params_on_cross_rpc_reuse
+    rules:
+      - RPC_REQUEST_RESPONSE_UNIQUE
+    params:
+      RPC_REQUEST_RESPONSE_UNIQUE:
+        allow_same: true
+        allow_empty_requests: true
+    files:
+      acme/v1/svc.proto: |
+        syntax = "proto3";
+        package acme.v1;
+
+        message SharedPayload {}
+
+        service DemoService {
+          rpc First(SharedPayload) returns (SharedPayload);
+          rpc Second(SharedPayload) returns (SharedPayload);
+        }
+    want:
+      - rule: RPC_REQUEST_RESPONSE_UNIQUE
+        message: every request and response is used by one rpc; one rpc may use one type for both; google.protobuf.Empty is free as a request

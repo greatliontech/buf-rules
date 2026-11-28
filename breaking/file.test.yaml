@@ -1,0 +1,89 @@
+cases:
+  - name: unchanged_file_options_compile_and_pass_all_file_rules
+    old_files:
+      acme/v1/item.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        option go_package = "example.com/acme/v1;acmev1";
+        option java_package = "com.example.acme.v1";
+        message Item {}
+    new_files:
+      acme/v1/item.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        option go_package = "example.com/acme/v1;acmev1";
+        option java_package = "com.example.acme.v1";
+        message Item {}
+    want: []
+  - name: file_package_syntax_and_option_changes_fail
+    rules:
+      - FILE_SAME_PACKAGE
+      - FILE_SAME_SYNTAX
+      - FILE_SAME_GO_PACKAGE
+      - FILE_SAME_JAVA_PACKAGE
+    old_files:
+      acme/v1/item.proto: |
+        syntax = "proto2";
+        package acme.v1;
+        option go_package = "example.com/acme/v1;acmev1";
+        option java_package = "com.example.acme.v1";
+        message Item {}
+    new_files:
+      acme/v1/item.proto: |
+        syntax = "proto3";
+        package acme.v2;
+        option go_package = "example.com/acme/v2;acmev2";
+        option java_package = "com.example.acme.v2";
+        message Item {}
+    want:
+      - rule: FILE_SAME_SYNTAX
+        path: acme/v1/item.proto
+        line: 1
+        message: a file's syntax changed
+      - rule: FILE_SAME_PACKAGE
+        path: acme/v1/item.proto
+        line: 1
+        message: a file's package changed
+      - rule: FILE_SAME_GO_PACKAGE
+        path: acme/v1/item.proto
+        line: 1
+        message: a file's go_package changed
+      - rule: FILE_SAME_JAVA_PACKAGE
+        path: acme/v1/item.proto
+        line: 1
+        message: a file's java_package changed
+  - name: tag_level_ignore_unstable_packages_skips_unstable_to_stable_but_catches_stable_to_unstable
+    params:
+      FILE:
+        ignore_unstable_packages: true
+    old_files:
+      acme/v1beta1/promoted.proto: |
+        syntax = "proto3";
+        package acme.v1beta1;
+        option go_package = "example.com/acme/v1beta1";
+        message Promoted {}
+      acme/v1/downgraded.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        option go_package = "example.com/acme/v1";
+        message Downgraded {}
+    new_files:
+      acme/v1beta1/promoted.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        option go_package = "example.com/acme/v1";
+        message Promoted {}
+      acme/v1/downgraded.proto: |
+        syntax = "proto3";
+        package acme.v1beta1;
+        option go_package = "example.com/acme/v1beta1";
+        message Downgraded {}
+    want:
+      - rule: FILE_SAME_PACKAGE
+        path: acme/v1/downgraded.proto
+        line: 1
+        message: a file's package changed
+      - rule: FILE_SAME_GO_PACKAGE
+        path: acme/v1/downgraded.proto
+        line: 1
+        message: a file's go_package changed

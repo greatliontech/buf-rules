@@ -1,0 +1,124 @@
+cases:
+  - name: standard_naming_passes
+    files:
+      acme/v1/order_item.proto: |
+        syntax = "proto3";
+        package acme.v1;
+
+        enum OrderStatus {
+          ORDER_STATUS_UNSPECIFIED = 0;
+          ORDER_STATUS_ACTIVE = 1;
+        }
+
+        message OrderItem {
+          string item_id = 1;
+          oneof payment_kind {
+            string card_token = 2;
+          }
+        }
+
+        service OrderService {
+          rpc GetOrder(OrderItem) returns (OrderItem);
+        }
+    want: []
+  - name: naming_violations_with_default_params
+    files:
+      acme/BadPkg/BadFile.proto: |
+        syntax = "proto3";
+        package acme.BadPkg;
+
+        enum order_status {
+           badVal = 0;
+        }
+
+        message bad_message {
+          string BadField = 1;
+          oneof BadOneof {
+            string alt_id = 2;
+          }
+        }
+
+        service bad_service {
+          rpc get_item(bad_message) returns (bad_message);
+        }
+    want:
+      - rule: FILE_LOWER_SNAKE_CASE
+        path: acme/BadPkg/BadFile.proto
+        line: 1
+        message: file names are lower_snake_case.proto
+      - rule: PACKAGE_LOWER_SNAKE_CASE
+        path: acme/BadPkg/BadFile.proto
+        line: 1
+        message: package names are lower_snake_case
+      - rule: ENUM_PASCAL_CASE
+        path: acme/BadPkg/BadFile.proto
+        line: 4
+        message: enum names are PascalCase
+      - rule: ENUM_VALUE_UPPER_SNAKE_CASE
+        path: acme/BadPkg/BadFile.proto
+        line: 5
+        message: enum value names are UPPER_SNAKE_CASE
+      - rule: ENUM_VALUE_PREFIX
+        path: acme/BadPkg/BadFile.proto
+        line: 5
+        message: enum value names are prefixed with the enum name in UPPER_SNAKE_CASE
+      - rule: ENUM_ZERO_VALUE_SUFFIX
+        path: acme/BadPkg/BadFile.proto
+        line: 5
+        message: the zero value of an enum ends in _UNSPECIFIED
+      - rule: MESSAGE_PASCAL_CASE
+        path: acme/BadPkg/BadFile.proto
+        line: 8
+        message: message names are PascalCase
+      - rule: FIELD_LOWER_SNAKE_CASE
+        path: acme/BadPkg/BadFile.proto
+        line: 9
+        message: field names are lower_snake_case
+      - rule: ONEOF_LOWER_SNAKE_CASE
+        path: acme/BadPkg/BadFile.proto
+        line: 10
+        message: oneof names are lower_snake_case
+      - rule: SERVICE_PASCAL_CASE
+        path: acme/BadPkg/BadFile.proto
+        line: 15
+        message: service names are PascalCase
+      - rule: SERVICE_SUFFIX
+        path: acme/BadPkg/BadFile.proto
+        line: 15
+        message: service names end in Service
+      - rule: RPC_PASCAL_CASE
+        path: acme/BadPkg/BadFile.proto
+        line: 16
+        message: rpc names are PascalCase
+  - name: custom_suffix_params_override_defaults
+    rules:
+      - ENUM_ZERO_VALUE_SUFFIX
+      - SERVICE_SUFFIX
+    params:
+      ENUM_ZERO_VALUE_SUFFIX:
+        suffix: _NONE
+      SERVICE_SUFFIX:
+        suffix: API
+    files:
+      acme/v1/billing.proto: |
+        syntax = "proto3";
+        package acme.v1;
+
+        enum InvoiceState {
+          INVOICE_STATE_NONE = 0;
+        }
+
+        message Ping {}
+
+        service BillingAPI {
+          rpc Check(Ping) returns (Ping);
+        }
+
+        service LegacyService {
+          rpc LegacyCheck(Ping) returns (Ping);
+        }
+    want:
+      - rule: SERVICE_SUFFIX
+        path: acme/v1/billing.proto
+        line: 14
+        message: service names end in API
