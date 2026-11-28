@@ -10,7 +10,7 @@ Import `github.com/greatliontech/buf-rules` in `pb.yaml` under an alias and sele
 lint:
   rulesets:
     - path: github.com/greatliontech/buf-rules
-      version: v0.3.0
+      version: v0.2.1
       alias: buf
   enable:
     - buf:STANDARD
@@ -24,7 +24,7 @@ breaking:
   against: main
   rulesets:
     - path: github.com/greatliontech/buf-rules
-      version: v0.3.0
+      version: v0.2.1
       alias: buf
   enable:
     - buf:FILE
