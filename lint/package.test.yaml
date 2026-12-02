@@ -23,9 +23,30 @@ cases:
         option ruby_package = "Acme::V1";
         option swift_prefix = "ACME";
         message B {}
-    want: []
   - name: package_mismatch_unstable_import_and_option_disagreement
     files:
+      acme/v01alpha1/exp.proto: |
+        syntax = "proto3";
+        package acme.v01alpha1;
+        message Exp {}
+      acme/v1/b.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        option go_package = "example.com/acme/v1b";
+        option java_package = "com.example.acme.v1b";
+        message B {}
+      acme/v1alpha0/zero_stream.proto: |
+        syntax = "proto3";
+        package acme.v1alpha0;
+        message ZeroStream {}
+      unversioned/plain/c.proto: |
+        syntax = "proto3";
+        package unversioned.plain;
+        message C {}
+      v1/single_component.proto: |
+        syntax = "proto3";
+        package v1;
+        message SingleComponent {}
       wrong_dir/a.proto: |
         syntax = "proto3";
         package acme.v1;
@@ -35,28 +56,6 @@ cases:
         message A {
           acme.v01alpha1.Exp exp = 1;
         }
-      acme/v1/b.proto: |
-        syntax = "proto3";
-        package acme.v1;
-        option go_package = "example.com/acme/v1b";
-        option java_package = "com.example.acme.v1b";
-        message B {}
-      acme/v01alpha1/exp.proto: |
-        syntax = "proto3";
-        package acme.v01alpha1;
-        message Exp {}
-      unversioned/plain/c.proto: |
-        syntax = "proto3";
-        package unversioned.plain;
-        message C {}
-      v1/single_component.proto: |
-        syntax = "proto3";
-        package v1;
-        message SingleComponent {}
-      acme/v1alpha0/zero_stream.proto: |
-        syntax = "proto3";
-        package acme.v1alpha0;
-        message ZeroStream {}
     want:
       - rule: PACKAGE_SAME_DIRECTORY
         path: acme/v1/b.proto

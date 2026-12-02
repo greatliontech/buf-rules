@@ -27,7 +27,6 @@ cases:
           // GetItem fetches an item.
           rpc GetItem(Item) returns (Item);
         }
-    want: []
   - name: undocumented_declarations_fail
     files:
       acme/v1/item.proto: |

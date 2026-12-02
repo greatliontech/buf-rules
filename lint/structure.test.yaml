@@ -17,13 +17,8 @@ cases:
         service ItemService {
           rpc GetItem(GetItemRequest) returns (GetItemResponse);
         }
-    want: []
   - name: structure_violations_across_enums_fields_imports_and_rpcs
     files:
-      acme/v1/unused.proto: |
-        syntax = "proto2";
-        package acme.v1;
-        message Unused {}
       acme/v1/reexport.proto: |
         syntax = "proto2";
         package acme.v1;
@@ -51,6 +46,10 @@ cases:
           rpc Ping(google.protobuf.Empty) returns (google.protobuf.Empty);
           rpc Echo(stream SharedPayload) returns (stream SharedPayload);
         }
+      acme/v1/unused.proto: |
+        syntax = "proto2";
+        package acme.v1;
+        message Unused {}
     want:
       - rule: RPC_REQUEST_RESPONSE_UNIQUE
         message: every request and response is used by one rpc
@@ -104,14 +103,14 @@ cases:
       - RPC_RESPONSE_STANDARD_NAME
       - RPC_REQUEST_RESPONSE_UNIQUE
     params:
+      RPC_REQUEST_RESPONSE_UNIQUE:
+        allow_empty_requests: true
+        allow_empty_responses: true
+        allow_same: true
       RPC_REQUEST_STANDARD_NAME:
         allow_empty: true
       RPC_RESPONSE_STANDARD_NAME:
         allow_empty: true
-      RPC_REQUEST_RESPONSE_UNIQUE:
-        allow_same: true
-        allow_empty_requests: true
-        allow_empty_responses: true
     files:
       acme/v1/svc.proto: |
         syntax = "proto3";
@@ -140,8 +139,8 @@ cases:
       - RPC_REQUEST_RESPONSE_UNIQUE
     params:
       RPC_REQUEST_RESPONSE_UNIQUE:
-        allow_same: true
         allow_empty_requests: true
+        allow_same: true
     files:
       acme/v1/svc.proto: |
         syntax = "proto3";

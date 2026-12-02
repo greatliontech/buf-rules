@@ -20,7 +20,6 @@ cases:
         service OrderService {
           rpc GetOrder(OrderItem) returns (OrderItem);
         }
-    want: []
   - name: naming_violations_with_default_params
     files:
       acme/BadPkg/BadFile.proto: |

@@ -24,7 +24,6 @@ cases:
         service DemoService {
           rpc Call(Payload) returns (Payload);
         }
-    want: []
   - name: entity_and_rpc_signature_mutations_fail
     rules:
       - ENUM_VALUE_SAME_NAME
@@ -122,4 +121,3 @@ cases:
         service DemoService {
           rpc Call(ReqB) returns (ReqA);
         }
-    want: []

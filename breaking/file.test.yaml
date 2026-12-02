@@ -14,7 +14,6 @@ cases:
         option go_package = "example.com/acme/v1;acmev1";
         option java_package = "com.example.acme.v1";
         message Item {}
-    want: []
   - name: file_package_syntax_and_option_changes_fail
     rules:
       - FILE_SAME_PACKAGE
@@ -57,27 +56,27 @@ cases:
       FILE:
         ignore_unstable_packages: true
     old_files:
-      acme/v1beta1/promoted.proto: |
-        syntax = "proto3";
-        package acme.v1beta1;
-        option go_package = "example.com/acme/v1beta1";
-        message Promoted {}
       acme/v1/downgraded.proto: |
         syntax = "proto3";
         package acme.v1;
         option go_package = "example.com/acme/v1";
         message Downgraded {}
+      acme/v1beta1/promoted.proto: |
+        syntax = "proto3";
+        package acme.v1beta1;
+        option go_package = "example.com/acme/v1beta1";
+        message Promoted {}
     new_files:
-      acme/v1beta1/promoted.proto: |
-        syntax = "proto3";
-        package acme.v1;
-        option go_package = "example.com/acme/v1";
-        message Promoted {}
       acme/v1/downgraded.proto: |
         syntax = "proto3";
         package acme.v1beta1;
         option go_package = "example.com/acme/v1beta1";
         message Downgraded {}
+      acme/v1beta1/promoted.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        option go_package = "example.com/acme/v1";
+        message Promoted {}
     want:
       - rule: FILE_SAME_PACKAGE
         path: acme/v1/downgraded.proto

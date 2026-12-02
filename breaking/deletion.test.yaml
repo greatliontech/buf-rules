@@ -42,7 +42,6 @@ cases:
         service ItemService {
           rpc GetItem(Item) returns (Item);
         }
-    want: []
   - name: deletions_fail_and_deleted_parent_message_does_not_spuriously_fire_oneof_no_delete
     rules:
       - FILE_NO_DELETE
@@ -54,14 +53,6 @@ cases:
       - ENUM_VALUE_NO_DELETE
       - RPC_NO_DELETE
     old_files:
-      acme/v1/removed.proto: |
-        syntax = "proto3";
-        package acme.v1;
-        message GoneFileMsg {
-          oneof gone_file_oneof {
-            string x = 1;
-          }
-        }
       acme/v1/item.proto: |
         syntax = "proto3";
         package acme.v1;
@@ -87,6 +78,14 @@ cases:
           rpc GetItem(Item) returns (Item);
           rpc DeleteItem(Item) returns (Item);
         }
+      acme/v1/removed.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        message GoneFileMsg {
+          oneof gone_file_oneof {
+            string x = 1;
+          }
+        }
     new_files:
       acme/v1/item.proto: |
         syntax = "proto3";
@@ -106,79 +105,83 @@ cases:
       - rule: FILE_NO_DELETE
         path: acme/v1/removed.proto
         line: 1
-        base: true
         message: a file was deleted
+        base: true
       - rule: MESSAGE_NO_DELETE
         path: acme/v1/removed.proto
         line: 3
-        base: true
         message: a message was deleted from, or moved out of, its file
+        base: true
       - rule: ENUM_VALUE_NO_DELETE
         path: acme/v1/item.proto
         line: 5
-        base: true
         message: an enum value was deleted
+        base: true
       - rule: MESSAGE_NO_DELETE
         path: acme/v1/item.proto
         line: 7
-        base: true
         message: a message was deleted from, or moved out of, its file
+        base: true
       - rule: FIELD_NO_DELETE
         path: acme/v1/item.proto
         line: 14
-        base: true
         message: a field was deleted
+        base: true
       - rule: FIELD_NO_DELETE_UNLESS_NUMBER_RESERVED
         path: acme/v1/item.proto
         line: 14
-        base: true
         message: a field was deleted without its number reserved
+        base: true
       - rule: FIELD_NO_DELETE_UNLESS_NAME_RESERVED
         path: acme/v1/item.proto
         line: 14
-        base: true
         message: a field was deleted without its name and number reserved
+        base: true
       - rule: FIELD_NO_DELETE
         path: acme/v1/item.proto
         line: 15
-        base: true
         message: a field was deleted
+        base: true
       - rule: FIELD_NO_DELETE_UNLESS_NAME_RESERVED
         path: acme/v1/item.proto
         line: 15
-        base: true
         message: a field was deleted without its name and number reserved
+        base: true
       - rule: FIELD_NO_DELETE
         path: acme/v1/item.proto
         line: 16
-        base: true
         message: a field was deleted
+        base: true
       - rule: FIELD_NO_DELETE
         path: acme/v1/item.proto
         line: 18
-        base: true
         message: a field was deleted
+        base: true
       - rule: ONEOF_NO_DELETE
         path: acme/v1/item.proto
         line: 17
-        base: true
         message: a oneof was deleted
+        base: true
       - rule: RPC_NO_DELETE
         path: acme/v1/item.proto
         line: 23
-        base: true
         message: an rpc was deleted
+        base: true
   - name: tag_level_ignore_unstable_packages_skips_unstable_but_catches_stable_deletions
     params:
       FILE:
         ignore_unstable_packages: true
       PACKAGE:
         ignore_unstable_packages: true
-      WIRE_JSON:
-        ignore_unstable_packages: true
       WIRE:
         ignore_unstable_packages: true
+      WIRE_JSON:
+        ignore_unstable_packages: true
     old_files:
+      acme/v1/stable.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        message Stable {}
       acme/v1alpha1/exp.proto: |
         syntax = "proto3";
         package acme.v1alpha1;
@@ -190,33 +193,29 @@ cases:
           string id = 1;
           string removed_in_beta = 2;
         }
+    new_files:
       acme/v1/stable.proto: |
         syntax = "proto3";
-        package acme.v1;
+        package acme.v1beta1;
         message Stable {}
-    new_files:
       acme/v1beta2/beta.proto: |
         syntax = "proto3";
         package acme.v1beta2;
         message Beta {
           string id = 1;
         }
-      acme/v1/stable.proto: |
-        syntax = "proto3";
-        package acme.v1beta1;
-        message Stable {}
     want:
       - rule: PACKAGE_NO_DELETE
         path: acme/v1/stable.proto
-        base: true
         message: a package was deleted
+        base: true
       - rule: MESSAGE_NO_DELETE
         path: acme/v1/stable.proto
         line: 3
-        base: true
         message: a message was deleted from, or moved out of, its file
+        base: true
       - rule: PACKAGE_MESSAGE_NO_DELETE
         path: acme/v1/stable.proto
         line: 3
-        base: true
         message: a message was deleted from its package
+        base: true
