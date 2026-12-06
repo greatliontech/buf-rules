@@ -1,0 +1,15 @@
+version: 1
+modules: []
+rulesets:
+  - path: github.com/greatliontech/pb-rules
+    version: v0.1.1
+    digest: h1:yQ42+zDdYh3smnt+Vw2EZjjPlwszitL1u+wp5M+owU4=
+    modfile: sha256:7c377213999abcf654df093298951551f62a9a77e7abcc79f298e2cfe0890258
+    provenance:
+      type: git-signed-tag
+      objectFormat: sha1
+      object: "42242068ff11626a6cd3cbc36862394c348d6342"
+      repo: https://github.com/greatliontech/pb-rules
+      identity:
+        issuer: https://token.actions.githubusercontent.com
+        san: https://github.com/greatliontech/pb-rules/.github/workflows/create-release.yaml@refs/heads/main

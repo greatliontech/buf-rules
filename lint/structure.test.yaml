@@ -155,3 +155,27 @@ cases:
     want:
       - rule: RPC_REQUEST_RESPONSE_UNIQUE
         message: every request and response is used by one rpc; one rpc may use one type for both; google.protobuf.Empty is free as a request
+  - name: import_used_flags_unused_import_sharing_private_import
+    rules:
+      - IMPORT_USED
+    files:
+      acme/v1/consumer.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        import "acme/v1/leaf.proto";
+        import "acme/v1/middle.proto";
+        message Consumer { Leaf leaf = 1; }
+      acme/v1/leaf.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        message Leaf {}
+      acme/v1/middle.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        import "acme/v1/leaf.proto";
+        message Middle { Leaf leaf = 1; }
+    want:
+      - rule: IMPORT_USED
+        path: acme/v1/consumer.proto
+        line: 1
+        message: every import is used

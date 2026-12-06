@@ -5,17 +5,23 @@ tasks:
     deps: [check]
 
   fmt-check:
-    desc: Refuse unformatted pb.yaml or *.rules.yaml files
+    desc: Refuse unformatted pb.yaml, *.rules.yaml, *.test.yaml, or *.proto files
     cmds:
       - pb fmt --check
 
-  test:
-    desc: Run declarative pb test rule suites
+  verify-deps:
+    desc: Verify pb.lock sync and pb-rules Sigstore provenance offline
     cmds:
-      - pb test
+      - pb dep tidy --locked
+      - pb dep verify
+
+  test:
+    desc: Run declarative pb test rule suites with locked dependencies
+    cmds:
+      - pb test --locked
 
   check:
-    desc: Verify canonical YAML formatting and all rule fixture tests
-    deps: [fmt-check]
+    desc: Verify formatting, locked provenance, and all rule fixture tests
+    deps: [fmt-check, verify-deps]
     cmds:
       - task: test

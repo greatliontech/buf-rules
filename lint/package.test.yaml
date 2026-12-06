@@ -126,3 +126,43 @@ cases:
         path: no_pkg.proto
         line: 1
         message: files declare a package
+  - name: remaining_package_same_option_delegations_detect_disagreements
+    rules:
+      - PACKAGE_SAME_CSHARP_NAMESPACE
+      - PACKAGE_SAME_JAVA_MULTIPLE_FILES
+      - PACKAGE_SAME_PHP_NAMESPACE
+      - PACKAGE_SAME_RUBY_PACKAGE
+      - PACKAGE_SAME_SWIFT_PREFIX
+    files:
+      acme/v1/a.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        option csharp_namespace = "Acme.A";
+        option java_multiple_files = true;
+        option php_namespace = "Acme\\A";
+        option ruby_package = "Acme::A";
+        option swift_prefix = "ACA";
+      acme/v1/b.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        option csharp_namespace = "Acme.B";
+        option java_multiple_files = false;
+        option php_namespace = "Acme\\B";
+        option ruby_package = "Acme::B";
+        option swift_prefix = "ACB";
+    want:
+      - rule: PACKAGE_SAME_CSHARP_NAMESPACE
+        path: acme/v1/a.proto
+        message: a package's files agree on csharp_namespace
+      - rule: PACKAGE_SAME_JAVA_MULTIPLE_FILES
+        path: acme/v1/a.proto
+        message: a package's files agree on java_multiple_files
+      - rule: PACKAGE_SAME_PHP_NAMESPACE
+        path: acme/v1/a.proto
+        message: a package's files agree on php_namespace
+      - rule: PACKAGE_SAME_RUBY_PACKAGE
+        path: acme/v1/a.proto
+        message: a package's files agree on ruby_package
+      - rule: PACKAGE_SAME_SWIFT_PREFIX
+        path: acme/v1/a.proto
+        message: a package's files agree on swift_prefix

@@ -491,3 +491,39 @@ cases:
         path: acme/v1/map_msg.proto
         line: 30
         message: a field's type changed beyond JSON compatibility
+  - name: field_and_file_option_delegations_detect_mutations
+    rules:
+      - FIELD_SAME_JSTYPE
+      - FIELD_SAME_CTYPE
+      - FILE_SAME_JAVA_STRING_CHECK_UTF8
+    old_files:
+      acme/v1/opts.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        option java_string_check_utf8 = false;
+        message Opts {
+          int64 num = 1 [jstype = JS_NORMAL];
+          string text = 2 [ctype = STRING];
+        }
+    new_files:
+      acme/v1/opts.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        option java_string_check_utf8 = true;
+        message Opts {
+          int64 num = 1 [jstype = JS_STRING];
+          string text = 2 [ctype = CORD];
+        }
+    want:
+      - rule: FILE_SAME_JAVA_STRING_CHECK_UTF8
+        path: acme/v1/opts.proto
+        line: 1
+        message: a file's java_string_check_utf8 changed
+      - rule: FIELD_SAME_JSTYPE
+        path: acme/v1/opts.proto
+        line: 5
+        message: a field's jstype changed
+      - rule: FIELD_SAME_CTYPE
+        path: acme/v1/opts.proto
+        line: 6
+        message: a field's ctype changed

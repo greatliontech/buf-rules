@@ -86,3 +86,99 @@ cases:
         path: acme/v1/downgraded.proto
         line: 1
         message: a file's go_package changed
+  - name: remaining_file_option_delegations_detect_mutations
+    old_files:
+      acme/v1/opts.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        option cc_enable_arenas = true;
+        option cc_generic_services = false;
+        option csharp_namespace = "Acme.V1";
+        option java_generic_services = false;
+        option java_multiple_files = true;
+        option java_outer_classname = "OptsProto";
+        option objc_class_prefix = "ACME";
+        option optimize_for = SPEED;
+        option php_class_prefix = "Acme";
+        option php_metadata_namespace = "Acme\\Meta";
+        option php_namespace = "Acme\\V1";
+        option py_generic_services = false;
+        option ruby_package = "Acme::V1";
+        option swift_prefix = "ACM";
+        message M {}
+    new_files:
+      acme/v1/opts.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        option cc_enable_arenas = false;
+        option cc_generic_services = true;
+        option csharp_namespace = "Acme.V2";
+        option java_generic_services = true;
+        option java_multiple_files = false;
+        option java_outer_classname = "OptsV2Proto";
+        option objc_class_prefix = "ACV";
+        option optimize_for = LITE_RUNTIME;
+        option php_class_prefix = "Acv";
+        option php_metadata_namespace = "Acme\\MetaV2";
+        option php_namespace = "Acme\\V2";
+        option py_generic_services = true;
+        option ruby_package = "Acme::V2";
+        option swift_prefix = "ACV";
+        message M {}
+    want:
+      - rule: FILE_SAME_CC_ENABLE_ARENAS
+        path: acme/v1/opts.proto
+        line: 1
+        message: a file's cc_enable_arenas changed
+      - rule: FILE_SAME_CC_GENERIC_SERVICES
+        path: acme/v1/opts.proto
+        line: 1
+        message: a file's cc_generic_services changed
+      - rule: FILE_SAME_CSHARP_NAMESPACE
+        path: acme/v1/opts.proto
+        line: 1
+        message: a file's csharp_namespace changed
+      - rule: FILE_SAME_JAVA_GENERIC_SERVICES
+        path: acme/v1/opts.proto
+        line: 1
+        message: a file's java_generic_services changed
+      - rule: FILE_SAME_JAVA_MULTIPLE_FILES
+        path: acme/v1/opts.proto
+        line: 1
+        message: a file's java_multiple_files changed
+      - rule: FILE_SAME_JAVA_OUTER_CLASSNAME
+        path: acme/v1/opts.proto
+        line: 1
+        message: a file's java_outer_classname changed
+      - rule: FILE_SAME_OBJC_CLASS_PREFIX
+        path: acme/v1/opts.proto
+        line: 1
+        message: a file's objc_class_prefix changed
+      - rule: FILE_SAME_OPTIMIZE_FOR
+        path: acme/v1/opts.proto
+        line: 1
+        message: a file's optimize_for changed
+      - rule: FILE_SAME_PHP_CLASS_PREFIX
+        path: acme/v1/opts.proto
+        line: 1
+        message: a file's php_class_prefix changed
+      - rule: FILE_SAME_PHP_METADATA_NAMESPACE
+        path: acme/v1/opts.proto
+        line: 1
+        message: a file's php_metadata_namespace changed
+      - rule: FILE_SAME_PHP_NAMESPACE
+        path: acme/v1/opts.proto
+        line: 1
+        message: a file's php_namespace changed
+      - rule: FILE_SAME_PY_GENERIC_SERVICES
+        path: acme/v1/opts.proto
+        line: 1
+        message: a file's py_generic_services changed
+      - rule: FILE_SAME_RUBY_PACKAGE
+        path: acme/v1/opts.proto
+        line: 1
+        message: a file's ruby_package changed
+      - rule: FILE_SAME_SWIFT_PREFIX
+        path: acme/v1/opts.proto
+        line: 1
+        message: a file's swift_prefix changed

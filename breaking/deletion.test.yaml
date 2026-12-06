@@ -219,3 +219,35 @@ cases:
         line: 3
         message: a message was deleted from its package
         base: true
+  - name: parent_fqn_kind_swap_suppresses_child_errors_without_eval_error
+    rules:
+      - RPC_NO_DELETE
+      - ONEOF_NO_DELETE
+      - FIELD_NO_DELETE
+      - FIELD_NO_DELETE_UNLESS_NUMBER_RESERVED
+      - FIELD_NO_DELETE_UNLESS_NAME_RESERVED
+      - ENUM_VALUE_NO_DELETE
+      - ENUM_VALUE_NO_DELETE_UNLESS_NUMBER_RESERVED
+      - ENUM_VALUE_NO_DELETE_UNLESS_NAME_RESERVED
+    old_files:
+      acme/v1/swap.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        enum SwappedEnum {
+          SWAPPED_ENUM_UNSPECIFIED = 0;
+          SWAPPED_ENUM_ONE = 1;
+        }
+        message SwappedMsg {
+          string id = 1;
+          oneof branch { string x = 2; }
+        }
+        service SwappedSvc {
+          rpc Call(SwappedMsg) returns (SwappedMsg);
+        }
+    new_files:
+      acme/v1/swap.proto: |
+        syntax = "proto3";
+        package acme.v1;
+        service SwappedEnum {}
+        enum SwappedMsg { SWAPPED_MSG_UNSPECIFIED = 0; }
+        message SwappedSvc {}

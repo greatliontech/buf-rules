@@ -4,42 +4,35 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      GOPRIVATE: github.com/greatliontech/*
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/create-github-app-token@v3
         id: app-token
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         with:
           app-id: ${{ vars.GLT_RELEASER_APP_ID }}
           private-key: ${{ secrets.GLT_RELEASER_APP_KEY }}
           owner: greatliontech
+          repositories: |
+            pb
+            pb-rules
           permission-contents: read
-      - name: Clone pb
-        run: |
-          git config --global url."https://x-access-token:${{ steps.app-token.outputs.token }}@github.com/".insteadOf "https://github.com/"
-          git clone --quiet https://github.com/greatliontech/pb.git "$RUNNER_TEMP/pb"
-      - uses: actions/setup-go@v7
+      - uses: greatliontech/pb-action@v0
         with:
-          go-version-file: ${{ runner.temp }}/pb/go.mod
-          cache: false
-      - name: Build pb
-        run: |
-          mkdir -p "$RUNNER_TEMP/bin"
-          (cd "$RUNNER_TEMP/pb" && go build -o "$RUNNER_TEMP/bin/pb" ./cmd/pb)
-          git config --global --remove-section "url.https://x-access-token:${{ steps.app-token.outputs.token }}@github.com/"
-          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-      - name: Verify canonical formatting
-        run: pb fmt --check
-      - name: Run rule fixture suites
-        run: pb test
+          token: ${{ steps.app-token.outputs.token || github.token }}
+          check: false
