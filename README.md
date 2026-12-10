@@ -1,16 +1,16 @@
 # `buf-rules`
 
-**Buf-migration compatibility ruleset** for [`pb`](https://github.com/greatliontech/pb) — a thin `celEnv: 1` adapter built on top of [`github.com/greatliontech/pb-rules`](https://github.com/greatliontech/pb-rules) (`v0.1.1`) that preserves Buf's exact **113 rule IDs** (**45 `lint`** + **68 `breaking`**), category tags, typed `params`, and **87 exported `buf.*` helpers** across `proto2`, `proto3`, and Protobuf Editions (`2023`..`2026`).
+**Buf-migration compatibility ruleset** for [`pb`](https://github.com/greatliontech/pb): a thin `celEnv: 1` adapter built on top of [`github.com/greatliontech/pb-rules`](https://github.com/greatliontech/pb-rules) (`v0.1.1`) that preserves Buf's exact **113 rule IDs** (**45 `lint`** + **68 `breaking`**), category tags, typed `params`, and **87 exported `buf.*` helpers** across `proto2`, `proto3`, and Protobuf Editions (`2023`..`2026`).
 
 > [!TIP]
-> **Starting a new Protobuf repository?** Use [`github.com/greatliontech/pb-rules`](https://github.com/greatliontech/pb-rules) directly instead. It provides minimal, Editions-first categories (`STYLE`, `STRUCTURE`, `DOCS`, `EDITIONS`; `WIRE`, `WIRE_JSON`, `SOURCE`) with deterministic `pb lint --fix` quick-fixes and zero legacy codegen option rules. Keep `buf-rules` when migrating existing `buf.yaml` repositories via `pb migrate` or while transitioning incrementally — see [Graduating from `buf-rules` to `pb-rules`](#graduating-from-buf-rules-to-pb-rules).
+> **Starting a new Protobuf repository?** Use [`github.com/greatliontech/pb-rules`](https://github.com/greatliontech/pb-rules) directly instead. It provides minimal, Editions-first categories (`STYLE`, `STRUCTURE`, `DOCS`, `EDITIONS` for lint, and `WIRE`, `WIRE_JSON`, `SOURCE` for breaking) with deterministic `pb lint --fix` quick-fixes and zero legacy codegen option rules. Keep `buf-rules` when migrating existing `buf.yaml` repositories via `pb migrate` or while transitioning incrementally (see [Graduating from `buf-rules` to `pb-rules`](#graduating-from-buf-rules-to-pb-rules)).
 
 Two Buf rules are intentionally absent:
-- `PROTOVALIDATE` — evaluates `buf.validate` CEL constraint expressions embedded in field options rather than Protobuf schema structure.
-- `FILE_SAME_PHP_GENERIC_SERVICES` — governed a `FileOptions` field (`php_generic_services`) removed from upstream `google/protobuf/descriptor.proto`.
+- `PROTOVALIDATE`: evaluates `buf.validate` CEL constraint expressions embedded in field options rather than Protobuf schema structure.
+- `FILE_SAME_PHP_GENERIC_SERVICES`: governed a `FileOptions` field (`php_generic_services`) removed from upstream `google/protobuf/descriptor.proto`.
 
 Behavioral notes (`v0.3.0+`, inherited from [`pb-rules@v0.1.1`](https://github.com/greatliontech/pb-rules)):
-- **`IMPORT_USED`** follows only direct `import` and up to **8 transitive `import public` hops** (ignoring private transitive imports). Unused imports that merely share a private import with the caller are now caught; `import public` chains deeper than 8 hops are outside the non-recursive `celEnv: 1` traversal bound.
+- **`IMPORT_USED`** follows only direct `import` and up to **8 transitive `import public` hops** (ignoring private transitive imports). Unused imports that merely share a private import with the caller are now caught, while `import public` chains deeper than 8 hops are outside the non-recursive `celEnv: 1` traversal bound.
 - **Child-deletion rules** (`RPC_NO_DELETE`, `ONEOF_NO_DELETE`, `FIELD_NO_DELETE*`, `ENUM_VALUE_NO_DELETE*`) guard against parent FQN kind swaps (e.g., replacing an `enum` with a `service` or `message`) instead of throwing `ErrEval` or emitting spurious child findings.
 - **Reserved & extension ranges** (`RESERVED_MESSAGE_NO_DELETE`, `RESERVED_ENUM_NO_DELETE`, `EXTENSION_MESSAGE_NO_DELETE`) allow lossless contiguous range splits (e.g., `1 to 5` → `1 to 2, 3 to 5`).
 - **Explicit proto2 defaults** (`option message_set_wire_format = false;` and `option idempotency_level = IDEMPOTENCY_UNKNOWN;`) are coalesced with unset options so adding/removing redundant defaults does not trigger false positives.
@@ -70,7 +70,7 @@ pb dep tidy
 pb check --against main
 ```
 
-Release tags starting at `v0.3.0` are signed keyless with Sigstore `gitsign` in offline Rekor mode (embedding the `TransparencyLogEntry` unsigned CMS attribute, OID `1.3.6.1.4.1.57264.3.1`), and `buf-rules` pins and verifies its own `pb-rules@v0.1.1` dependency under `trust.posture: require-provenance`. Downstream `pb dep tidy` records both `buf-rules@v0.3.0` and transitive `pb-rules@v0.1.1` under `rulesets:` in the consumer's `pb.lock`, evaluating both against the consumer's own `pb.yaml` `trust:` policy (since external `trust:` blocks are authoring-only; scoped private-repo tokens must grant read access to both repos while private).
+Release tags starting at `v0.3.0` are signed keyless with Sigstore `gitsign` in offline Rekor mode (embedding the `TransparencyLogEntry` unsigned CMS attribute, OID `1.3.6.1.4.1.57264.3.1`), and `buf-rules` pins and verifies its own `pb-rules@v0.1.1` dependency under `trust.posture: require-provenance`. Downstream `pb dep tidy` records both `buf-rules@v0.3.0` and transitive `pb-rules@v0.1.1` under `rulesets:` in the consumer's `pb.lock`, evaluating both against the consumer's own `pb.yaml` `trust:` policy (external `trust:` blocks are authoring-only, and scoped private-repo tokens must grant read access to both repos while private).
 
 ---
 
@@ -78,17 +78,17 @@ Release tags starting at `v0.3.0` are signed keyless with Sigstore `gitsign` in 
 
 Once your repository has migrated off Buf and you want deterministic `pb lint --fix` quick-fixes, explicit Editions feature checks, and a smaller rule surface:
 
-1. **Move per-file language options** (`go_package`, `java_package`, `csharp_namespace`, etc.) into `pb.yaml` `generate.overrides` so `.proto` files remain language-agnostic (eliminating the need for `PACKAGE_SAME_*` and `FILE_SAME_*` boilerplate; if you must pin a specific file option, import `github.com/greatliontech/pb-rules` — for example with `alias: core` — and call `core.fileSameOption(old, new, '<opt>')` in a local `*.rules.yaml`).
+1. **Move per-file language options** (`go_package`, `java_package`, `csharp_namespace`, etc.) into `pb.yaml` `generate.overrides` so `.proto` files remain language-agnostic (eliminating the need for `PACKAGE_SAME_*` and `FILE_SAME_*` boilerplate). If you must pin a specific file option, import `github.com/greatliontech/pb-rules` (for example with `alias: core`) and call `core.fileSameOption(old, new, '<opt>')` in a local `*.rules.yaml`.
 2. **Swap `rulesets` from `buf-rules` to `pb-rules`** using this category mapping:
 
 | `buf-rules` (`buf:*`) | `pb-rules` (`pb:*`) | Notes |
 | :--- | :--- | :--- |
-| `buf:MINIMAL`, `buf:BASIC`, `buf:STANDARD` | `pb:STYLE`, `pb:STRUCTURE`, `pb:EDITIONS` | Adds 12 deterministic `--fix` quick-fixes and `EXTENSION_LOWER_SNAKE_CASE` in `pb:STYLE`; promotes `IMPORT_NO_WEAK` and `STABLE_PACKAGE_NO_IMPORT_UNSTABLE` from opt-in into `pb:STRUCTURE`. On `proto3`, add `pb:EDITION_REQUIRED` to `lint.exclude`; while still on `proto2`, defer `pb:EDITIONS` (or also exclude `ENUM_OPEN`, `STRING_UTF8_VERIFY`, `MESSAGE_JSON_FORMAT_ALLOW`, `ENUM_JSON_FORMAT_ALLOW`, and `FIELD_NO_DELIMITED_ENCODING`). |
+| `buf:MINIMAL`, `buf:BASIC`, `buf:STANDARD` | `pb:STYLE`, `pb:STRUCTURE`, `pb:EDITIONS` | Adds 12 deterministic `--fix` quick-fixes and `EXTENSION_LOWER_SNAKE_CASE` in `pb:STYLE`, and promotes `IMPORT_NO_WEAK` and `STABLE_PACKAGE_NO_IMPORT_UNSTABLE` from opt-in into `pb:STRUCTURE`. On `proto3`, add `pb:EDITION_REQUIRED` to `lint.exclude`. While still on `proto2`, defer `pb:EDITIONS` (or also exclude `ENUM_OPEN`, `STRING_UTF8_VERIFY`, `MESSAGE_JSON_FORMAT_ALLOW`, `ENUM_JSON_FORMAT_ALLOW`, and `FIELD_NO_DELIMITED_ENCODING`). |
 | `buf:COMMENTS` | `pb:DOCS` | Also checks `extension` leading comments (`COMMENT_EXTENSION`) |
 | `buf:UNARY_RPC` | *(local rule if needed)* | `!method.client_streaming` / `!method.server_streaming` |
-| `buf:PACKAGE` (or `buf:FILE`) | `pb:SOURCE` | Package-scoped source compatibility (31 rules; allows moving declarations between files within one package and promotes `MESSAGE_SAME_MESSAGE_SET_WIRE_FORMAT` from opt-in) |
-| `buf:WIRE_JSON` | `pb:WIRE_JSON` | Binary wire + ProtoJSON compatibility (23 rules; promotes `MESSAGE_SAME_MESSAGE_SET_WIRE_FORMAT` from opt-in) |
-| `buf:WIRE` | `pb:WIRE` | Binary wire-only compatibility (16 rules; promotes `MESSAGE_SAME_MESSAGE_SET_WIRE_FORMAT` from opt-in) |
+| `buf:PACKAGE` (or `buf:FILE`) | `pb:SOURCE` | Package-scoped source compatibility (31 rules: allows moving declarations between files within one package and promotes `MESSAGE_SAME_MESSAGE_SET_WIRE_FORMAT` from opt-in) |
+| `buf:WIRE_JSON` | `pb:WIRE_JSON` | Binary wire + ProtoJSON compatibility (23 rules, promoting `MESSAGE_SAME_MESSAGE_SET_WIRE_FORMAT` from opt-in) |
+| `buf:WIRE` | `pb:WIRE` | Binary wire-only compatibility (16 rules, promoting `MESSAGE_SAME_MESSAGE_SET_WIRE_FORMAT` from opt-in) |
 
 3. **Update `pb.yaml` selectors and inline `// pb:ignore` comments _before_ running `--fix`:**
    - Remove dropped `PACKAGE_SAME_*` / `FILE_SAME_*` selectors from `exclude`, `severity`, `params`, and `ignore`, and switch remaining prefixes from `buf:` to `pb:`.
@@ -96,7 +96,7 @@ Once your repository has migrated off Buf and you want deterministic `pb lint --
    - Update renamed rule IDs in both `pb.yaml` and inline comments:
      - `buf:FIELD_NOT_REQUIRED` → `pb:FIELD_NO_LEGACY_REQUIRED`
      - `buf:PACKAGE_{MESSAGE,ENUM,SERVICE,EXTENSION}_NO_DELETE` → `pb:{MESSAGE,ENUM,SERVICE,EXTENSION}_NO_DELETE`
-4. **Run `pb dep tidy && pb lint --fix && pb check`** (identifier quick-fixes update declaration sites only; review the diff if any referenced type is renamed).
+4. **Run `pb dep tidy && pb lint --fix && pb check`** (identifier quick-fixes update declaration sites only, so review the diff if any referenced type is renamed).
 
 ---
 
@@ -134,7 +134,7 @@ Once your repository has migrated off Buf and you want deterministic `pb lint --
 | `buf:RPC_REQUEST_RESPONSE_UNIQUE` | `allow_same` | `bool` | `false` | Allow a single RPC to share the same request and response message. |
 | `buf:RPC_REQUEST_RESPONSE_UNIQUE` | `allow_empty_requests` | `bool` | `false` | Exempt `google.protobuf.Empty` requests from uniqueness checks. |
 | `buf:RPC_REQUEST_RESPONSE_UNIQUE` | `allow_empty_responses` | `bool` | `false` | Exempt `google.protobuf.Empty` responses from uniqueness checks. |
-| Every `breaking` rule *(or `buf:FILE`, `buf:PACKAGE`, `buf:WIRE_JSON`, `buf:WIRE`)* | `ignore_unstable_packages` | `bool` | `false` | Skip breaking checks on unstable package versions (`v1alpha1`, `v1beta1`, `v1test`, `v1p1beta1`, etc.); per-rule `params` override category-tag `params`. |
+| Every `breaking` rule *(or `buf:FILE`, `buf:PACKAGE`, `buf:WIRE_JSON`, `buf:WIRE`)* | `ignore_unstable_packages` | `bool` | `false` | Skip breaking checks on unstable package versions (`v1alpha1`, `v1beta1`, `v1test`, `v1p1beta1`, etc.). Per-rule `params` override category-tag `params`. |
 
 ---
 
@@ -316,4 +316,4 @@ task check          # pb fmt --check, pb dep tidy --locked, pb dep verify, pb te
 
 ## License
 
-Licensed under the **Apache License 2.0** — see [LICENSE](LICENSE).
+Licensed under the **Apache License 2.0**. See [LICENSE](LICENSE).
