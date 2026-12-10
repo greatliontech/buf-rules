@@ -39,11 +39,9 @@ Behavioral notes (`v0.3.0+`, inherited from [`pb-rules@v0.1.1`](https://github.c
 # yaml-language-server: $schema=https://greatliontech.github.io/pb/schemas/pb.schema.json
 module: github.com/acme/orders
 root: proto
+rulesets:
+  buf: github.com/greatliontech/buf-rules@v0.3.0
 lint:
-  rulesets:
-    - path: github.com/greatliontech/buf-rules
-      version: v0.3.0
-      alias: buf
   enable:
     - buf:COMMENT_SERVICE
     - buf:STANDARD
@@ -58,10 +56,6 @@ lint:
       suffix: Service
 breaking:
   against: main
-  rulesets:
-    - path: github.com/greatliontech/buf-rules
-      version: v0.3.0
-      alias: buf
   enable:
     - buf:FILE
   params:
